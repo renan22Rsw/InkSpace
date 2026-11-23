@@ -7,7 +7,7 @@ public interface IUserService
 
     Task<List<UserResponseDto>> GetAllAsync();
 
-    Task<UserResponseDto?> GetByIdAsync(Guid id);
+    Task<UserResponseDto> GetByIdAsync(Guid id);
 
     Task<UserResponseDto> CreateAsync(CreateUserDto dto);
 

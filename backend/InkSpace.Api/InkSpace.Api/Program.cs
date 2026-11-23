@@ -1,4 +1,5 @@
 using InkSpace.Api.Data;
+using InkSpace.Api.Middlewares;
 using InkSpace.Api.Models;
 using InkSpace.Api.Services;
 using InkSpace.Api.Services.Interfaces;
@@ -24,6 +25,9 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+app.UseMiddleware<GlobalExceptionMiddleware>();
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

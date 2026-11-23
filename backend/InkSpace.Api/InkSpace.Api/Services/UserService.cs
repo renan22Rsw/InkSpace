@@ -1,5 +1,6 @@
 ﻿using InkSpace.Api.Data;
 using InkSpace.Api.DTOs;
+using InkSpace.Api.Exceptions;
 using InkSpace.Api.Models;
 using InkSpace.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -37,9 +38,9 @@ public class UserService : IUserService
     }
 
 
-    public async Task<UserResponseDto?> GetByIdAsync(Guid id)
+    public async Task<UserResponseDto> GetByIdAsync(Guid id)
     {
-        return await _dbContext.Users.Where(u => u.Id == id).Select(u => new UserResponseDto
+        var user = await _dbContext.Users.Where(u => u.Id == id).Select(u => new UserResponseDto
         {
             Id = u.Id,
             Name = u.Name,
@@ -47,6 +48,15 @@ public class UserService : IUserService
             CreatedAt = u.CreatedAt,
             UpdatedAt = u.UpdatedAt
         }).FirstOrDefaultAsync();
+
+
+        if (user == null)
+        {
+            throw new NotFoundException("user not found");
+        }
+
+
+        return user;
     }
 
 
@@ -57,7 +67,7 @@ public class UserService : IUserService
 
         if (existingUser)
         {
-            throw new InvalidOperationException("User Already Exists.");
+            throw new AlreadyExistsException("User Already Exists.");
 
         }
 
@@ -97,7 +107,7 @@ public class UserService : IUserService
 
         if (existingUser == null)
         {
-            throw new InvalidOperationException("User Not Found.");
+            throw new NotFoundException("User Not Found.");
         }
 
 
@@ -107,7 +117,7 @@ public class UserService : IUserService
 
             if (emailExists)
             {
-                throw new InvalidOperationException("Email already in use.");
+                throw new AlreadyExistsException("Email already in use.");
             }
 
 
@@ -151,7 +161,7 @@ public class UserService : IUserService
 
         if (user == null)
         {
-            return false;
+            throw new NotFoundException("user not found");
         }
 
         _dbContext.Users.Remove(user);
