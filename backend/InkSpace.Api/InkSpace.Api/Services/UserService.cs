@@ -14,12 +14,15 @@ public class UserService : IUserService
 
     private readonly IPasswordHasher<User> _passwordHasher;
 
+    private readonly ILogger<UserService> _logger;
 
 
-    public UserService(AppDbContext dbContext, IPasswordHasher<User> passwordHasher)
+
+    public UserService(AppDbContext dbContext, IPasswordHasher<User> passwordHasher, ILogger<UserService> logger)
     {
         _dbContext = dbContext;
         _passwordHasher = passwordHasher;
+        _logger = logger;
     }
 
 
@@ -52,7 +55,7 @@ public class UserService : IUserService
 
         if (user == null)
         {
-            throw new NotFoundException("user not found");
+            throw new NotFoundException("User not found");
         }
 
 
@@ -67,7 +70,9 @@ public class UserService : IUserService
 
         if (existingUser)
         {
+
             throw new AlreadyExistsException("User Already Exists.");
+
 
         }
 
@@ -86,6 +91,7 @@ public class UserService : IUserService
 
         _dbContext.Users.Add(user);
         await _dbContext.SaveChangesAsync();
+        _logger.LogInformation("User {UserId} created successfully", user.Id);
 
         return new UserResponseDto
         {
@@ -140,6 +146,7 @@ public class UserService : IUserService
 
 
         await _dbContext.SaveChangesAsync();
+        _logger.LogInformation("User {UserId} updated successfully", existingUser.Id);
 
         return new UserResponseDto
         {
@@ -166,7 +173,10 @@ public class UserService : IUserService
 
         _dbContext.Users.Remove(user);
 
+
+
         await _dbContext.SaveChangesAsync();
+        _logger.LogInformation("User deleted successfully");
 
         return true;
 

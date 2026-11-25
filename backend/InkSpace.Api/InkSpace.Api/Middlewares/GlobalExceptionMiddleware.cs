@@ -6,10 +6,12 @@ public class GlobalExceptionMiddleware
 {
 
     private readonly RequestDelegate _next;
+    private readonly ILogger<GlobalExceptionMiddleware> _logger;
 
-    public GlobalExceptionMiddleware(RequestDelegate next)
+    public GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExceptionMiddleware> logger)
     {
         _next = next;
+        _logger = logger;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -36,23 +38,27 @@ public class GlobalExceptionMiddleware
 
                     context.Response.StatusCode = 409;
                     message = ex.Message;
+                    _logger.LogWarning("An operation was attempted with data that already exists.");
                     break;
 
                 case NotFoundException:
 
                     context.Response.StatusCode = 404;
                     message = ex.Message;
+                    _logger.LogWarning("User lookup failed because the user does not exist.");
                     break;
 
                 case ValidationException:
 
                     context.Response.StatusCode = 400;
                     message = ex.Message;
+                    _logger.LogWarning("Request validation failed.");
                     break;
 
                 default:
                     context.Response.StatusCode = 500;
                     message = "An unexpected error occurred.";
+                    _logger.LogError(ex, "An unexpected error occurred while processing the request.");
                     break;
             }
 
@@ -60,6 +66,7 @@ public class GlobalExceptionMiddleware
             {
                 statusCode = context.Response.StatusCode,
                 message
+
             });
 
 
