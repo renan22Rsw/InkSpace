@@ -55,6 +55,13 @@ public class GlobalExceptionMiddleware
                     _logger.LogWarning("Request validation failed.");
                     break;
 
+                case UnauthorizedAccessException:
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    message = ex.Message;
+                    _logger.LogWarning("Unauthorized access attempt.");
+                    break;
+
+
                 default:
                     context.Response.StatusCode = 500;
                     message = "An unexpected error occurred.";
