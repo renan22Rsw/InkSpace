@@ -3,6 +3,7 @@ using InkSpace.Api.Services.Interfaces;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace InkSpace.Api.Services;
@@ -54,6 +55,21 @@ public class TokenService : ITokenService
     public string GenerateRefreshToken()
     {
 
-        return "refresh_token";
+        var randomBytes = RandomNumberGenerator.GetBytes(64);
+
+        var refreshToken = Convert.ToBase64String(randomBytes);
+
+        return refreshToken;
+    }
+
+
+
+    public string HashToken(string token)
+    {
+        var tokenBytes = Encoding.UTF8.GetBytes(token);
+
+        var hashedBytes = SHA256.HashData(tokenBytes);
+
+        return Convert.ToHexString(hashedBytes);
     }
 }

@@ -54,6 +54,8 @@ builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
+builder.Services.AddScoped<AuthService>();
+
 
 builder.Services.AddOpenApi();
 

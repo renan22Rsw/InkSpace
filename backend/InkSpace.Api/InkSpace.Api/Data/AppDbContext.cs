@@ -30,6 +30,28 @@ public class AppDbContext : DbContext
 
         });
 
+
+        modelBuilder.Entity<RefreshToken>(entity =>
+        {
+
+            entity.ToTable("refresh_tokens");
+            entity.Property(rt => rt.Id).HasDefaultValueSql("gen_random_uuid()").HasColumnName("id");
+            entity.Property(rt => rt.UserId).IsRequired().HasColumnName("user_id");
+            entity.Property(rt => rt.HashToken).IsRequired().HasMaxLength(64).HasColumnName("hash_token");
+            entity.HasIndex(rt => rt.HashToken).IsUnique();
+
+
+            entity.Property(rt => rt.ExpiresAt).IsRequired().HasColumnName("expires_at");
+            entity.Property(rt => rt.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP").HasColumnName("created_at");
+            entity.Property(rt => rt.RevokedAt).HasColumnName("revoked_at");
+
+            entity.HasOne(rt => rt.User)
+                  .WithMany(u => u.RefreshTokens)
+                  .HasForeignKey(rt => rt.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+        });
+
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -64,5 +86,6 @@ public class AppDbContext : DbContext
 
 
     public DbSet<User> Users => Set<User>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 }
 

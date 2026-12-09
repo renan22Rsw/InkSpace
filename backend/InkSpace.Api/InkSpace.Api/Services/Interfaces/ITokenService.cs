@@ -9,4 +9,6 @@ public interface ITokenService
 
     string GenerateRefreshToken();
 
+    string HashToken(string token);
+
 }
